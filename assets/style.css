@@ -121,3 +121,21 @@ footer{padding:30px;text-align:center;color:var(--mute);font-size:13px}
 @media (prefers-color-scheme:dark){.alert{background:#3a1d1f;color:#f6d5d1}.alert h4{color:#ff9b8f}.alert .small{color:#e3b3ad}.theftp{background:#3a1d1f;color:#ff9b8f}.theftp.mid{background:#3a2a17;color:#f5c27a}}
 
 .deck{display:inline-block;font-size:13px;font-weight:600;color:var(--teal);margin-bottom:4px}
+
+/* Apple devices: notch and Home Screen app safe areas, no zoom on input focus, touch-friendly */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:rgba(11,37,69,.12)}
+input,select,textarea{font-size:16px!important}
+#progress{top:env(safe-area-inset-top)}
+#sidenav{padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#toTop{bottom:calc(20px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right))}
+.tbl{-webkit-overflow-scrolling:touch}
+@media (hover:none){.qc:hover{transform:none}}
+@media (max-width:900px){
+ #sidenav{padding-top:calc(74px + env(safe-area-inset-top))}
+ #menuBtn{top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left))}
+}
+@supports (height:100svh){@media (max-width:900px){.hero{height:86svh}}}
+.qc-wide{grid-column:1/-1}.fx{margin:4px 0 10px;padding-left:20px}.fx li{margin:3px 0}
+@media (max-width:900px){html{scroll-padding-top:calc(72px + env(safe-area-inset-top))}}

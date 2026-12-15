@@ -1,3 +1,4 @@
+var TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches; // iPhone/iPad: one finger scrolls the page, two fingers pinch the map
 (function(){
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,8 +81,8 @@
     if (el.getAttribute("data-ready") || typeof L === "undefined") return;
     var m = MAPS[el.getAttribute("data-map")]; if (!m) return;
     el.setAttribute("data-ready", "1");
-    var map = L.map(el, {scrollWheelZoom:false});
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+    var map = L.map(el, {scrollWheelZoom:false, dragging:!TOUCH, tap:!TOUCH});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, crossOrigin:true, attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
     var ll = m.pts.map(function(p){ return [p[1], p[2]]; });
     m.pts.forEach(function(p, i){
       var icon = L.divIcon({className:"pin" + (m.lab ? " pin-l" : ""), html:(m.lab || "") + (i+1), iconSize:[26,26]});
