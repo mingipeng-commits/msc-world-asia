@@ -84,7 +84,7 @@
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
     var ll = m.pts.map(function(p){ return [p[1], p[2]]; });
     m.pts.forEach(function(p, i){
-      var icon = L.divIcon({className:"pin", html:String(i+1), iconSize:[26,26]});
+      var icon = L.divIcon({className:"pin" + (m.lab ? " pin-l" : ""), html:(m.lab || "") + (i+1), iconSize:[26,26]});
       L.marker([p[1], p[2]], {icon:icon, title:p[0]}).addTo(map).bindTooltip(p[0], {direction:"top", offset:[0,-12]});
     });
     if (ll.length > 1) L.polyline(ll, {color: m.sea ? "#1b98a6" : "#d1603d", weight:4, opacity:.85, dashArray: m.sea ? "8 8" : null}).addTo(map);
