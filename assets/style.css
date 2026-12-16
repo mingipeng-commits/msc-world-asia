@@ -142,3 +142,15 @@ main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 
 /* speed: day banners animate only while on screen */
 .dbg{animation-play-state:paused}.dbg.vis{animation-play-state:running}
+
+/* ship venue photos */
+.qimg{margin:-14px -18px 12px}.qimg img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px 12px 0 0;cursor:zoom-in;background:var(--sand)}
+.qimg.two{display:grid;grid-template-columns:1fr 1fr;gap:2px}.qimg.two img{border-radius:0}.qimg.two img:first-child{border-top-left-radius:12px}.qimg.two img:nth-child(2){border-top-right-radius:12px}
+.qimg.two figcaption{grid-column:1/-1}
+.qimg figcaption{font-size:11px;line-height:1.5;color:var(--mute);padding:5px 18px 0}
+.qimg.side{margin:4px 0 10px;max-width:320px}.qimg.side img{aspect-ratio:4/3;border-radius:12px}.qimg.side figcaption{padding:5px 2px 0}
+.plinks{display:block;margin-top:8px;font-size:13px;line-height:1.7}.plinks a{display:inline-block;margin-right:10px;white-space:nowrap}
+.pstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 4px}
+.pstrip figure{margin:0}.pstrip img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--sand)}
+.pstrip figcaption{font-size:12px;color:var(--mute);margin-top:3px}
+@media (max-width:600px){.plinks a{white-space:normal}}
