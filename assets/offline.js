@@ -25,11 +25,18 @@
     "<p class='st'>主畫面圖示和 Safari 分頁是分開存的，所以要從圖示再打開一次。</p>" +
     "<p><b>地圖：</b>地圖底圖只會存「看過的區塊」。出發前請在有網路時把每天的地圖都滑過一次，放大到你需要的程度。</p>" +
     "<p><b>密碼：</b>離線也能解鎖，輸入同一組密碼即可。</p>" +
+    "<p><b>照片沒出來？</b>網路不穩時偶爾會漏掉，網站會自動重試；也可以按下面的按鈕重新載入沒顯示的照片。</p>" +
+    "<button type='button' id='offRetry'>🔄 重新載入沒顯示的照片</button> " +
     "<p class='st' id='offSt'></p><button type='button' id='offClose'>知道了</button>";
   document.body.appendChild(pill);
   document.body.appendChild(box);
   pill.addEventListener("click", function () { box.classList.toggle("show"); ask(); });
   box.querySelector("#offClose").addEventListener("click", function () { box.classList.remove("show"); });
+  box.querySelector("#offRetry").addEventListener("click", function () {
+    var n = retryAll(true);
+    this.textContent = n ? "🔄 正在重新載入 " + n + " 張照片…" : "✅ 照片都已載入";
+    var me = this; setTimeout(function () { me.textContent = "🔄 重新載入沒顯示的照片"; }, 4000);
+  });
 
   var ready = false;
   function paint() {
@@ -65,9 +72,16 @@
   // After a site update the new copy takes over; if the page was only just opened, reload once so text and styles match.
   var hadController = !!navigator.serviceWorker.controller, t0 = Date.now();
   navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (hadController && Date.now() - t0 < 15000 && !sessionStorage.getItem("msc-sw-reloaded")) {
-      sessionStorage.setItem("msc-sw-reloaded", "1"); location.reload();
+    if (!hadController) return;
+    var last = +sessionStorage.getItem("msc-sw-reloaded") || 0;
+    if (Date.now() - t0 < 20000 && Date.now() - last > 60000) {
+      sessionStorage.setItem("msc-sw-reloaded", String(Date.now())); location.reload(); return;
     }
+    var b = document.createElement("button");
+    b.id = "offToast"; b.type = "button"; b.style.border = "0"; b.style.cursor = "pointer";
+    b.textContent = "🔄 網站有更新，點這裡重新整理";
+    b.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(b);
   });
   window.addEventListener("online", paint);
   window.addEventListener("offline", paint);
@@ -86,3 +100,43 @@
   });
   }
 })();
+
+/* Photos: if one fails to load (weak signal, interrupted download), try again automatically,
+   and let the "reload photos" button retry every photo that is still missing. */
+var retryAll = (function () {
+  function base(src) { return src.replace(/([?&])retry=\d+(&|$)/, "$1").replace(/[?&]$/, ""); }
+  function again(img, force) {
+    var n = +(img.getAttribute("data-retry") || 0);
+    if (n >= 4 && !force) return false;
+    img.setAttribute("data-retry", String(n + 1));
+    var src = base(img.currentSrc || img.src);
+    setTimeout(function () { img.src = src + (src.indexOf("?") < 0 ? "?" : "&") + "retry=" + Date.now(); }, force ? 0 : [800, 2500, 6000, 12000][n] || 12000);
+    return true;
+  }
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (img && img.tagName === "IMG" && img.getAttribute("src") && !/^data:/.test(img.src)) again(img, false);
+  }, true);
+  function bg(el, force) {
+    var url = el.getAttribute("data-bg") || el.getAttribute("data-bgsrc");
+    if (!url) return false;
+    var r = el.getBoundingClientRect();
+    if (!force && el.getAttribute("data-bg") && (r.bottom < -800 || r.top > innerHeight + 800)) return false;
+    var probe = new Image();
+    probe.onload = function () { el.style.backgroundImage = "url('" + url + "')"; el.removeAttribute("data-bg"); el.removeAttribute("data-bgsrc"); };
+    probe.onerror = function () { el.setAttribute("data-bgsrc", url); };
+    probe.src = url + (force ? "?retry=" + Date.now() : "");
+    return true;
+  }
+  // banners the page code has not picked up (e.g. right after an update)
+  setTimeout(function () { document.querySelectorAll(".dbg[data-bg]").forEach(function (el) { bg(el, false); }); }, 2500);
+  return function (force) {
+    var n = 0;
+    Array.prototype.forEach.call(document.images, function (img) {
+      if (img.getAttribute("src") && img.complete && img.naturalWidth === 0 && again(img, true)) n++;
+    });
+    document.querySelectorAll(".dbg[data-bg], .dbg[data-bgsrc]").forEach(function (el) { if (bg(el, true)) n++; });
+    return n;
+  };
+})();
+window.addEventListener("online", function () { retryAll(true); });

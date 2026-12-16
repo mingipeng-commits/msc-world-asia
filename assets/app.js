@@ -45,7 +45,14 @@ var TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches; // iPh
   // day banners: load the photo only when it comes near the screen, animate only while visible
   (function(){
     var els = Array.prototype.slice.call(document.querySelectorAll(".dbg[data-bg]"));
-    function load(el){ if (el.getAttribute("data-bg")) { el.style.backgroundImage = "url('" + el.getAttribute("data-bg") + "')"; el.removeAttribute("data-bg"); } }
+    function load(el){
+      var url = el.getAttribute("data-bg"); if (!url) return;
+      el.removeAttribute("data-bg");
+      var probe = new Image(), tries = 0;
+      probe.onload = function(){ el.style.backgroundImage = "url('" + url + "')"; el.removeAttribute("data-bgsrc"); };
+      probe.onerror = function(){ el.setAttribute("data-bgsrc", url); if (++tries < 4) setTimeout(function(){ probe.src = url + "?retry=" + Date.now(); }, [1000, 3000, 8000][tries - 1]); };
+      probe.src = url;
+    }
     if (!("IntersectionObserver" in window)) { els.forEach(load); return; }
     var near = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ load(e.target); near.unobserve(e.target); } }); }, {rootMargin:"800px 0px"});
     var vis = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle("vis", e.isIntersecting); }); });
