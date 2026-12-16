@@ -42,6 +42,15 @@ var TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches; // iPh
   } else {
     document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
   }
+  // day banners: load the photo only when it comes near the screen, animate only while visible
+  (function(){
+    var els = Array.prototype.slice.call(document.querySelectorAll(".dbg[data-bg]"));
+    function load(el){ if (el.getAttribute("data-bg")) { el.style.backgroundImage = "url('" + el.getAttribute("data-bg") + "')"; el.removeAttribute("data-bg"); } }
+    if (!("IntersectionObserver" in window)) { els.forEach(load); return; }
+    var near = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ load(e.target); near.unobserve(e.target); } }); }, {rootMargin:"800px 0px"});
+    var vis = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle("vis", e.isIntersecting); }); });
+    els.forEach(function(el){ near.observe(el); vis.observe(el); });
+  })();
   // parallax on day banners
   if (!reduce){
     var bgs = Array.prototype.slice.call(document.querySelectorAll(".dbg"));

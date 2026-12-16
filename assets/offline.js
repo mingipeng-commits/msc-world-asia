@@ -73,6 +73,10 @@
   window.addEventListener("offline", paint);
   paint();
 
+  // Start saving only after the page has finished loading, so it doesn't compete with what you're looking at.
+  function start(){ setTimeout(register, navigator.serviceWorker.controller ? 0 : 3000); }
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+  function register(){
   navigator.serviceWorker.register("sw.js").then(function () {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     return navigator.serviceWorker.ready;
@@ -80,4 +84,5 @@
     pill.className = navigator.onLine ? "" : "off";
     pill.textContent = navigator.onLine ? "⚠️ 這個瀏覽器無法離線保存" : "📴 離線中";
   });
+  }
 })();
