@@ -65,7 +65,7 @@
     } else if (d.type === "status") {
       ready = d.saved >= d.files; paint();
       var st = document.getElementById("offSt");
-      if (st) st.textContent = "已存：網站檔案 " + Math.min(d.saved, d.files) + "／" + d.files + "，地圖區塊 " + d.tiles + " 塊（版本 " + d.version + "）";
+      if (st) st.textContent = "已存：網站檔案 " + Math.min(d.saved, d.files) + "／" + d.files + "，地圖區塊 " + d.tiles + " 塊（" + ((document.querySelector('meta[name=edition]') || {}).content || d.version) + "）";
     }
   });
 
